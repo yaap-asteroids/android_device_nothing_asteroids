@@ -1,0 +1,10 @@
+//
+// SPDX-FileCopyrightText: 2026 The VoltageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "AsteroidsUpdaterOverlay",
+    product_specific: true,
+    sdk_version: "current",
+}
