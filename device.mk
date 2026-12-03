@@ -342,11 +342,9 @@ PRODUCT_PACKAGES += \
     AsteroidsSettingsOverlay \
     AsteroidsSettingsProviderOverlay \
     AsteroidsSystemUIOverlay \
-    AsteroidsUpdaterOverlay \
     AsteroidsWallpaperPicker2Overlay \
     AsteroidsWallpaperPicker2PixelOverlay \
     AsteroidsWifiOverlay \
-    Updater \
     CarrierConfigResCommon_Vendor \
     FrameworksResCommon_Vendor \
     FrameworksResTarget_Vendor \
