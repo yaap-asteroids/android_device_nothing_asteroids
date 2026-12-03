@@ -9,6 +9,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/nothing/asteroids/device.mk)
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
+# hardware/nothing already provides ParanoidGlyph and GlyphAdapter
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -packages/apps/GlyphAdapter \
+    -packages/apps/ParanoidGlyph
+
 PRODUCT_BRAND := Nothing
 PRODUCT_DEVICE := asteroids
 PRODUCT_MANUFACTURER := Nothing
