@@ -6,8 +6,24 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+# Default this product to official unless the build environment selects a type.
+ifeq ($(strip $(LINEAGE_BUILDTYPE)$(RELEASE_TYPE)),)
+LINEAGE_BUILDTYPE := OFFICIAL
+endif
+
+# Use the supplied CandyOS animation instead of the shared CAOSP animation.
+WITH_LINEAGE_BOOTANIMATION := true
+
 $(call inherit-product, device/nothing/asteroids/device.mk)
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+
+-include vendor/candyos-priv/keys/keys.mk
+
+# Precompile core UI apps without bloating the entire ROM.
+PRODUCT_DEX_PREOPT_SPEED_APPS += \
+    Launcher3QuickStep \
+    SystemUI \
+    Settings
 
 # hardware/nothing already provides ParanoidGlyph and GlyphAdapter
 PRODUCT_SOURCE_ROOT_DIRS += \
@@ -18,7 +34,10 @@ PRODUCT_BRAND := Nothing
 PRODUCT_DEVICE := asteroids
 PRODUCT_MANUFACTURER := Nothing
 PRODUCT_MODEL := A059
-PRODUCT_NAME := lineage_asteroids
+PRODUCT_NAME := candy_asteroids
+
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.candy.display.version="CandyOS AOSP $(LINEAGE_DISPLAY_VERSION)"
 
 PRODUCT_GMS_CLIENTID_BASE := android-nothing
 

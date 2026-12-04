@@ -5,8 +5,15 @@
 
 DEVICE_PATH := device/nothing/asteroids
 
+ifeq ($(TARGET_PRODUCT),candy_asteroids)
+TARGET_BOOTANIMATION := device/nothing/asteroids/bootanimation-candy.zip
+endif
+
 include build/make/target/board/BoardConfigMainlineCommon.mk
 include vendor/nothing/asteroids/BoardConfigVendor.mk
+
+# OTAs do not carry system_other, so keep precompiled apps on their own partitions
+BOARD_USES_SYSTEM_OTHER_ODEX :=
 
 BUILD_BROKEN_DUP_RULES := true
 
