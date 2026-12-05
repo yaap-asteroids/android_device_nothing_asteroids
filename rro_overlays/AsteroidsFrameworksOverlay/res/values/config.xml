@@ -342,4 +342,14 @@
 
     <!-- Always set charging enabled status regardless of the current toggle value. -->
     <bool name="config_chargingControlToggleSetAlways">true</bool>
+
+    <!-- Vibration scale per user intensity level (LOW, MEDIUM, HIGH). Without this,
+         MEDIUM plays waveforms and primitives at their full requested amplitude and
+         HIGH can only clamp at 1.0, so medium and high feel the same. Keep HIGH at
+         full drive and give each step down clear headroom. -->
+    <string-array name="config_vibrationIntensityScaleFactors" translatable="false">
+        <item>0.6</item>
+        <item>0.8</item>
+        <item>1.0</item>
+    </string-array>
 </resources>
