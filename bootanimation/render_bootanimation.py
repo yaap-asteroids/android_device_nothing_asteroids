@@ -384,6 +384,20 @@ class Wordmark:
         self.draw(canvas, reveal, sheen=sheen_x(0.0))
 
 
+PEACH = lin("#FFB48E")
+LAVENDER = lin("#B49BFF")
+
+
+def pearl_tint(u):
+    """Cyclic rose -> peach -> lavender colour; period 1 in u, works on arrays."""
+    u = np.asarray(u, np.float32) % 1.0
+    w = [np.clip(1 - np.abs(((u - c + 0.5) % 1.0) - 0.5) * 3, 0, 1) for c in (0.0, 1 / 3, 2 / 3)]
+    w = [x * x * (3 - 2 * x) for x in w]
+    tot = w[0] + w[1] + w[2]
+    out = (ROSE * w[0][..., None] + PEACH * w[1][..., None] + LAVENDER * w[2][..., None]) / tot[..., None]
+    return out
+
+
 class ScriptWordmark:
     """Script 'Candy' (connected, rendered as one run) + small tracked 'OS'.
 
@@ -441,7 +455,7 @@ class ScriptWordmark:
         self.x0 = self.x + int(cols[0])
         self.x1 = self.x + int(cols[-1])
 
-    def draw(self, canvas, opacity=1.0, dy=0.0, wipe=None, sheen=None, wipe_out=None):
+    def draw(self, canvas, opacity=1.0, dy=0.0, wipe=None, sheen=None, wipe_out=None, lt=0.0):
         if opacity <= 0.001:
             return
         hh, ww = self.a_script.shape
@@ -449,9 +463,13 @@ class ScriptWordmark:
         fy = dy - iy
         xs = np.arange(self.x, self.x + ww, dtype=np.float32)
         t = np.clip((xs - self.x0) / (self.x1 - self.x0), 0, 1)[None, :, None]
-        tint = ROSE * (1 - t) + VIOLET * t
-        col_s = self.PEARL * 0.86 + tint * 0.16
-        col_o = (self.PEARL * 0.86 + tint * 0.16) * 0.78
+        # slow pearl hue drift rose -> peach -> lavender, travelling gently
+        # across the letters; periodic in the loop phase and breathing with
+        # the orb glow (strongest tint when the halo peaks)
+        tint = pearl_tint(lt + 0.30 * t[0, :, 0])
+        amt = 0.23 + 0.04 * math.cos(2 * math.pi * lt)
+        col_s = self.PEARL * (1 - amt) + tint * amt
+        col_o = col_s * 0.78
         a_s = self.a_script.copy()
         a_o = self.a_os.copy()
         if wipe is not None:
@@ -488,10 +506,11 @@ class ScriptWordmark:
         p = ease_out_quint((t - 0.74) / 0.85)
         rise = spring((t - 0.74) / 0.85, 2.2, 0.62)
         front = self.x0 - 10 + p * (self.x1 - self.x0 + 110)
-        self.draw(canvas, ease_out_cubic((t - 0.74) / 0.45), 16 * (1 - rise), front, sheen_x(0.0))
+        self.draw(canvas, ease_out_cubic((t - 0.74) / 0.45), 16 * (1 - rise), front, sheen_x(0.0),
+                  lt=(t - N_INTRO / FPS) / (N_LOOP / FPS))
 
     def full(self, canvas, lt):
-        self.draw(canvas, sheen=sheen_x(lt))
+        self.draw(canvas, sheen=sheen_x(lt), lt=lt)
 
     def outro(self, canvas, p):
         # light shimmer passes first, then the word dissolves left to right
@@ -499,7 +518,8 @@ class ScriptWordmark:
         sheen = self.x0 - 160 + sh * (self.x1 - self.x0 + 320)
         q = ease_in_out_cubic((p - 0.16) / 0.40)
         front = self.x0 - 20 + q * (self.x1 - self.x0 + 160)
-        self.draw(canvas, 1 - 0.6 * q, -8 * q, sheen=sheen, wipe_out=front if q > 0 else None)
+        self.draw(canvas, 1 - 0.6 * q, -8 * q, sheen=sheen, wipe_out=front if q > 0 else None,
+                  lt=p * N_OUTRO / N_LOOP)
 
 
 # ---------------------------------------------------------------- halo
